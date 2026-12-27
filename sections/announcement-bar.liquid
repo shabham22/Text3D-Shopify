@@ -1,6 +1,6 @@
 <div class="announcement" style="--announcement-bg: {{ section.settings.background }}; --announcement-text: {{ section.settings.text_color }}">
   {% if section.settings.link != blank %}
-    <a href="{{ section.settings.link }}">{{ section.settings.text | escape }}</a>
+    <a href="{{ section.settings.link | escape }}">{{ section.settings.text | escape }}</a>
   {% else %}
     <span>{{ section.settings.text | escape }}</span>
   {% endif %}

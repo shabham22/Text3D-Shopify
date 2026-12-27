@@ -8,10 +8,21 @@
   {% if search.performed %}
     {% paginate search.results by 24 %}
       {% if search.results_count > 0 %}
-        <p>{{ search.results_count }} results</p>
-        <div class="product-grid">
+        <p>{{ 'search.results_count' | t: count: search.results_count }}</p>
+        <div class="search-results">
           {% for item in search.results %}
-            {% if item.object_type == 'product' %}{% render 'product-card', product: item %}{% endif %}
+            {% if item.object_type == 'product' %}
+              {% render 'product-card', product: item %}
+            {% else %}
+              <article class="search-result-card">
+                {% if item.image %}
+                  <a href="{{ item.url }}">{{ item.image | image_url: width: 700 | image_tag: widths: '350,500,700', sizes: '(min-width: 750px) 33vw, 100vw', loading: 'lazy', alt: item.image.alt | default: item.title }}</a>
+                {% endif %}
+                <p class="eyebrow">{{ item.object_type | escape }}</p>
+                <h2><a href="{{ item.url }}">{{ item.title | escape }}</a></h2>
+                {% if item.content != blank %}<p>{{ item.content | strip_html | truncate: 180 | escape }}</p>{% endif %}
+              </article>
+            {% endif %}
           {% endfor %}
         </div>
         {{ paginate | default_pagination }}

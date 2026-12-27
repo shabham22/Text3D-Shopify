@@ -1,9 +1,9 @@
-<section class="brand-story section page-width">
+<section class="brand-story section page-width{% if section.settings.image == blank %} brand-story--text-only{% endif %}">
   <div class="brand-story__content">
     <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
     <h2>{{ section.settings.heading | escape }}</h2>
     {{ section.settings.text }}
-    {% if section.settings.button_link != blank %}<a class="text-link" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }} →</a>{% endif %}
+    {% if section.settings.button_link != blank %}<a class="text-link" href="{{ section.settings.button_link | escape }}">{{ section.settings.button_label | escape }} →</a>{% endif %}
   </div>
   {% if section.settings.image != blank %}
     {{ section.settings.image | image_url: width: 1000 | image_tag: widths: '500,750,1000', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'brand-story__image', alt: section.settings.image.alt }}

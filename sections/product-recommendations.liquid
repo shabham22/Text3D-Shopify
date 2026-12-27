@@ -1,0 +1,14 @@
+<section class="section page-width product-recommendations" data-product-recommendations data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&amp;product_id={{ product.id }}&amp;limit={{ section.settings.limit }}&amp;intent={{ section.settings.intent }}">
+  <p class="recommendations-error" data-recommendations-status role="status" aria-live="polite" hidden></p>
+  {% if recommendations.performed? and recommendations.products_count > 0 %}
+    <header class="section__heading"><h2>{{ section.settings.heading | escape }}</h2></header>
+    <div class="product-grid" data-recommendations-grid>
+      {% for product in recommendations.products %}
+        {% render 'product-card', product: product %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% schema %}
+{"name":"Product recommendations","settings":[{"type":"text","id":"heading","label":"Heading","default":"You may also like"},{"type":"range","id":"limit","label":"Products","min":2,"max":10,"step":1,"default":4},{"type":"select","id":"intent","label":"Recommendation type","options":[{"value":"related","label":"Related"},{"value":"complementary","label":"Complementary"}],"default":"related"}],"presets":[{"name":"Product recommendations"}]}
+{% endschema %}

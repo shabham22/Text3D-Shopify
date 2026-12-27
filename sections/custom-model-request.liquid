@@ -1,6 +1,6 @@
 <section class="custom-request page-width">
   <header class="custom-request__header">
-    <p class="eyebrow">CUSTOM CREATIONS</p>
+    <p class="eyebrow">{{ 'custom_request.eyebrow' | t }}</p>
     <h1>{{ section.settings.heading | escape }}</h1>
     <p>{{ section.settings.text | escape }}</p>
   </header>
@@ -10,23 +10,23 @@
     {% endif %}
     {{ form.errors | default_errors }}
     <div class="form-grid">
-      <label>Full name<input type="text" name="contact[name]" autocomplete="name" required></label>
-      <label>Email address<input type="email" name="contact[email]" autocomplete="email" required></label>
-      <label>Country or region<input type="text" name="contact[country]" autocomplete="country-name" required></label>
-      <label>Type of request<select name="contact[request_type]" required><option value="">Select a type</option><option>Print an existing model</option><option>Customize an existing model</option><option>Design a new 3D model</option><option>Personalized collectible</option><option>Other</option></select></label>
-      <label>Project title<input type="text" name="contact[project_title]" required></label>
-      <label>Desired quantity<input type="number" name="contact[quantity]" min="1" value="1"></label>
-      <label>Desired dimensions<input type="text" name="contact[dimensions]" placeholder="Height, width, depth"></label>
-      <label>Preferred colour or finish<input type="text" name="contact[finish]"></label>
-      <label>Intended use<input type="text" name="contact[intended_use]"></label>
-      <label>Desired timeframe<input type="text" name="contact[timeframe]"></label>
-      <label>Budget range (optional)<input type="text" name="contact[budget]"></label>
-      <label class="form-grid__full">Detailed project description<textarea name="contact[body]" rows="8" required></textarea></label>
-      <label class="form-grid__full consent"><input type="checkbox" name="contact[rights_confirmed]" value="confirmed" required> I confirm that I have the rights or permissions needed for any supplied design, reference material, or intellectual property.</label>
-      <label class="form-grid__full consent"><input type="checkbox" name="contact[privacy_acknowledged]" value="confirmed" required> I acknowledge the store privacy policy and consent to this enquiry being reviewed.</label>
+      <label>{{ 'custom_request.full_name' | t }}<input type="text" name="contact[name]" autocomplete="name" required></label>
+      <label>{{ 'custom_request.email' | t }}<input type="email" name="contact[email]" autocomplete="email" required></label>
+      <label>{{ 'custom_request.country' | t }}<input type="text" name="contact[country]" autocomplete="country-name" required></label>
+      <label>{{ 'custom_request.request_type' | t }}<select name="contact[request_type]" required><option value="">{{ 'custom_request.select_type' | t }}</option><option>{{ 'custom_request.print_existing' | t }}</option><option>{{ 'custom_request.customize_existing' | t }}</option><option>{{ 'custom_request.design_new' | t }}</option><option>{{ 'custom_request.personalized' | t }}</option><option>{{ 'custom_request.other' | t }}</option></select></label>
+      <label>{{ 'custom_request.project_title' | t }}<input type="text" name="contact[project_title]" required></label>
+      <label>{{ 'custom_request.quantity' | t }}<input type="number" name="contact[quantity]" min="1" value="1"></label>
+      <label>{{ 'custom_request.dimensions' | t }}<input type="text" name="contact[dimensions]" placeholder="{{ 'custom_request.dimensions_hint' | t }}"></label>
+      <label>{{ 'custom_request.finish' | t }}<input type="text" name="contact[finish]"></label>
+      <label>{{ 'custom_request.intended_use' | t }}<input type="text" name="contact[intended_use]"></label>
+      <label>{{ 'custom_request.timeframe' | t }}<input type="text" name="contact[timeframe]"></label>
+      <label>{{ 'custom_request.budget' | t }}<input type="text" name="contact[budget]"></label>
+      <label class="form-grid__full">{{ 'custom_request.description' | t }}<textarea name="contact[body]" rows="8" required></textarea></label>
+      <label class="form-grid__full consent"><input type="checkbox" name="contact[rights_confirmed]" value="confirmed" required> {{ 'custom_request.rights_confirmation' | t }}</label>
+      <label class="form-grid__full consent"><input type="checkbox" name="contact[privacy_acknowledged]" value="confirmed" required> {{ 'custom_request.privacy_acknowledgement' | t }}{% if shop.privacy_policy != blank %} <a href="{{ shop.privacy_policy.url | escape }}">{{ 'footer.privacy' | t }}</a>{% endif %}</label>
     </div>
-    <p class="form-note">Reference files are not accepted by this native Shopify form. Add a secure upload app if file submissions are required. No payment or order is created by submitting this enquiry.</p>
-    <button class="button" type="submit">Submit request</button>
+    <p class="form-note">{{ 'custom_request.upload_note' | t }}</p>
+    <button class="button" type="submit">{{ 'custom_request.submit' | t }}</button>
   {% endform %}
 </section>
 {% schema %}

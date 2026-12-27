@@ -21,10 +21,10 @@
           </article>
         {% endfor %}
       </div>
-      {% if cart.total_discounts > 0 %}<p>Discount: {{ cart.total_discounts | money }}</p>{% endif %}
+      {% if cart.total_discounts > 0 %}<p>{{ 'cart.discount' | t }} {{ cart.total_discounts | money }}</p>{% endif %}
       <div class="cart-summary">
         <p><strong>{{ 'cart.subtotal' | t }}:</strong> {{ cart.total_price | money }}</p>
-        <p>Shipping, taxes, and discounts are calculated at checkout.</p>
+        <p>{{ 'cart.checkout_note' | t }}</p>
         <button class="button" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
       </div>
     </form>

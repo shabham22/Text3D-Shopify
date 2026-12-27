@@ -5,6 +5,7 @@ Renders a Shopify product card.
 {% render 'product-card', product: product %}
 {% enddoc %}
 <article class="product-card">
+  {% assign card_variant = product.selected_or_first_available_variant %}
   <a class="product-card__link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
     <div class="product-card__media">
       {% if product.featured_image %}
@@ -18,35 +19,45 @@ Renders a Shopify product card.
       {% else %}
         {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg product-card__image' }}
       {% endif %}
-      {% if product.compare_at_price > product.price %}
-        {% assign savings = product.compare_at_price | minus: product.price %}
-        {% assign percent = savings | times: 100 | divided_by: product.compare_at_price %}
-        <span class="badge badge--sale">SAVE {{ percent }}%</span>
+      {% if card_variant.compare_at_price > card_variant.price %}
+        {% assign savings = card_variant.compare_at_price | minus: card_variant.price %}
+        {% assign percent = savings | times: 100 | divided_by: card_variant.compare_at_price %}
+        <span class="badge badge--sale">{{ 'product.save_percent' | t: percent: percent }}</span>
       {% elsif product.tags contains 'Bestseller' %}
-        <span class="badge badge--bestseller">BESTSELLER</span>
+        <span class="badge badge--bestseller">{{ 'product.badge_bestseller' | t }}</span>
       {% elsif product.tags contains 'New Arrival' %}
-        <span class="badge badge--new">NEW ARRIVAL</span>
-      {% elsif product.tags contains 'Low Stock' and product.available %}
-        <span class="badge badge--stock">LOW STOCK</span>
+        <span class="badge badge--new">{{ 'product.badge_new' | t }}</span>
+      {% elsif card_variant.inventory_management != blank and card_variant.inventory_policy == 'deny' and card_variant.inventory_quantity > 0 and card_variant.inventory_quantity <= settings.low_stock_threshold and product.available %}
+        <span class="badge badge--stock">{{ 'product.badge_low_stock' | t }}</span>
       {% elsif product.tags contains 'Popular Pick' %}
-        <span class="badge badge--popular">POPULAR PICK</span>
+        <span class="badge badge--popular">{{ 'product.badge_popular' | t }}</span>
       {% endif %}
       {% unless product.available %}
-        <span class="badge badge--sold">SOLD OUT</span>
+        <span class="badge badge--sold">{{ 'product.sold_out' | t }}</span>
       {% endunless %}
     </div>
   </a>
   <div class="product-card__details">
     <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
     <div class="product-card__price">
-      <span class="price">{{ product.price | money }}</span>
-      {% if product.compare_at_price > product.price %}
-        <span class="price--compare">{{ product.compare_at_price | money }}</span>
+      <span class="price">{{ card_variant.price | money }}</span>
+      {% if card_variant.compare_at_price > card_variant.price %}
+        <span class="price--compare">{{ card_variant.compare_at_price | money }}</span>
       {% endif %}
     </div>
-    {% if product.compare_at_price > product.price %}
-      {% assign savings = product.compare_at_price | minus: product.price %}
-      <p class="product-card__saving">Save {{ savings | money }}</p>
+    {% if card_variant.compare_at_price > card_variant.price %}
+      {% assign savings = card_variant.compare_at_price | minus: card_variant.price %}
+      {% assign formatted_savings = savings | money %}
+      <p class="product-card__saving">{{ 'product.save_amount' | t: amount: formatted_savings }}</p>
+    {% endif %}
+    {% if product.available and product.has_only_default_variant %}
+      {% form 'product', product, class: 'product-card__quick-add', data-quick-add-form: '' %}
+        <input type="hidden" name="id" value="{{ card_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button class="button button--small" type="submit" name="add" data-add-to-cart>{{ 'product.quick_add' | t }}</button>
+      {% endform %}
+    {% elsif product.available %}
+      <a class="product-card__options" href="{{ product.url }}">{{ 'product.choose_options' | t }}</a>
     {% endif %}
   </div>
 </article>

@@ -1,19 +1,30 @@
-<section class="product-page page-width" data-product-section>
+<section class="product-page page-width" data-product-section data-product-url="{{ product.url }}">
+  {% assign current_variant = product.selected_or_first_available_variant %}
+  {% assign featured_media_id = current_variant.featured_media.id | default: product.featured_media.id %}
   <div class="product-gallery">
     {% if product.media.size > 0 %}
-      {% assign featured = product.selected_or_first_available_variant.featured_media | default: product.featured_media %}
-      <div class="product-gallery__main">
-        {% if featured %}
-          {{ featured | image_url: width: 1200 | image_tag: widths: '600,900,1200', sizes: '(min-width: 990px) 55vw, 100vw', class: 'product-gallery__image', loading: 'eager', fetchpriority: 'high', alt: featured.alt | default: product.title }}
-        {% endif %}
+      <div class="product-gallery__main" data-product-gallery>
+        {% for media in product.media %}
+          <div class="product-gallery__item" data-product-media="{{ media.id }}" {% unless media.id == featured_media_id %}hidden{% endunless %}>
+            {% case media.media_type %}
+              {% when 'image' %}
+                {% if media.id == featured_media_id %}{% assign media_loading = 'eager' %}{% else %}{% assign media_loading = 'lazy' %}{% endif %}
+                {{ media | image_url: width: 1400 | image_tag: widths: '500,750,1000,1400', sizes: '(min-width: 990px) 55vw, 100vw', class: 'product-gallery__image', loading: media_loading, alt: media.alt | default: product.title }}
+              {% when 'video' %}
+                {{ media | video_tag: controls: true, image_size: '1200x' }}
+              {% when 'external_video' %}
+                {{ media | external_video_tag }}
+              {% when 'model' %}
+                {{ media | model_viewer_tag }}
+            {% endcase %}
+          </div>
+        {% endfor %}
       </div>
-      <div class="product-gallery__thumbs" aria-label="Product media">
-        {% for media in product.media limit: 8 %}
-          {% if media.media_type == 'image' %}
-            <button type="button" data-media-url="{{ media | image_url: width: 1200 }}" aria-label="View {{ product.title | escape }} image {{ forloop.index }}">
-              {{ media | image_url: width: 180 | image_tag: widths: '90,180', sizes: '72px', loading: 'lazy', alt: media.alt | default: product.title }}
-            </button>
-          {% endif %}
+      <div class="product-gallery__thumbs" aria-label="{{ 'product.media' | t }}">
+        {% for media in product.media %}
+          <button type="button" class="product-gallery__thumb" data-media-id="{{ media.id }}" aria-pressed="{% if media.id == featured_media_id %}true{% else %}false{% endif %}" aria-label="{{ 'product.view_media' | t: number: forloop.index }}">
+            {{ media.preview_image | image_url: width: 180 | image_tag: widths: '90,180', sizes: '72px', loading: 'lazy', alt: media.alt | default: product.title }}
+          </button>
         {% endfor %}
       </div>
     {% else %}
@@ -24,86 +35,78 @@
     {% if product.vendor != blank %}<p class="eyebrow">{{ product.vendor | escape }}</p>{% endif %}
     <h1>{{ product.title | escape }}</h1>
     <div class="product-info__price" data-product-price>
-      <strong>{{ product.selected_or_first_available_variant.price | money }}</strong>
-      {% if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}
-        <span class="price--compare">{{ product.selected_or_first_available_variant.compare_at_price | money }}</span>
-        {% assign saving = product.selected_or_first_available_variant.compare_at_price | minus: product.selected_or_first_available_variant.price %}
-        <span class="product-info__saving">Save {{ saving | money }}</span>
-      {% endif %}
+      <strong data-variant-price>{{ current_variant.price | money }}</strong>
+      <s class="price--compare" data-variant-compare{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>{% if current_variant.compare_at_price > current_variant.price %}{{ current_variant.compare_at_price | money }}{% endif %}</s>
+      <span class="product-info__saving" data-variant-saving data-label="{{ 'product.save_amount' | t: amount: '{amount}' | escape }}"{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>
+        {% if current_variant.compare_at_price > current_variant.price %}{% assign initial_saving = current_variant.compare_at_price | minus: current_variant.price %}{% assign formatted_initial_saving = initial_saving | money %}{{ 'product.save_amount' | t: amount: formatted_initial_saving }}{% endif %}
+      </span>
     </div>
     {% form 'product', product, id: 'ProductForm', data-product-form: '' %}
       {% unless product.has_only_default_variant %}
         {% for option in product.options_with_values %}
-          <fieldset class="product-options">
+          <fieldset class="product-options" data-option-position="{{ option.position }}">
             <legend>{{ option.name | escape }}</legend>
             <div class="product-options__values">
-              {% for value in option.values %}
-                <label>
-                  <input type="radio" name="options[{{ option.name | escape }}]" value="{{ value | escape }}" {% if forloop.first %}checked{% endif %}>
-                  <span>{{ value | escape }}</span>
+              {% for option_value in option.values %}
+                {% capture option_id %}{{ section.id }}-Option-{{ option.position }}-{{ forloop.index }}{% endcapture %}
+                <label for="{{ option_id }}">
+                  <input id="{{ option_id }}" type="radio" name="option-{{ option.position }}" value="{{ option_value | escape }}" {% if option_value.selected %}checked{% endif %} {% unless option_value.available %}disabled{% endunless %} data-product-option>
+                  <span>{{ option_value | escape }}</span>
                 </label>
               {% endfor %}
             </div>
           </fieldset>
         {% endfor %}
       {% endunless %}
-      <select class="sr-only" name="id" aria-label="Variant" data-variant-select>
+      <select class="sr-only" name="id" aria-label="{{ 'product.variant' | t }}" data-variant-select>
         {% for variant in product.variants %}
-          <option value="{{ variant.id }}" {% if variant == product.selected_or_first_available_variant %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>{{ variant.title | escape }}</option>
+          <option value="{{ variant.id }}" data-price="{{ variant.price | money | escape }}" data-compare-price="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | escape }}{% endif %}" data-saving="{% if variant.compare_at_price > variant.price %}{% assign variant_saving = variant.compare_at_price | minus: variant.price %}{{ variant_saving | money | escape }}{% endif %}" data-available="{{ variant.available }}" data-sku="{{ variant.sku | escape }}" data-media-id="{{ variant.featured_media.id }}" {% if variant.id == current_variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>{{ variant.title | escape }}</option>
         {% endfor %}
       </select>
+      <p class="product-info__availability" data-variant-availability data-available-label="{{ 'product.in_stock' | t | escape }}" data-sold-out-label="{{ 'product.sold_out' | t | escape }}" role="status" aria-live="polite">
+        {% if current_variant.available %}{{ 'product.in_stock' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}
+      </p>
+      <p class="product-info__sku" data-variant-sku-row{% if current_variant.sku == blank %} hidden{% endif %}>{{ 'product.sku' | t }}: <span data-variant-sku>{{ current_variant.sku | escape }}</span></p>
       <div class="quantity-row">
         <label for="Quantity-{{ section.id }}">{{ 'product.quantity' | t }}</label>
         <div class="quantity-control">
           <button type="button" data-quantity-minus aria-label="{{ 'accessibility.decrease_quantity' | t }}">−</button>
-          <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" required>
+          <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric" required data-quantity>
           <button type="button" data-quantity-plus aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
         </div>
       </div>
-      <button class="button add-button" type="submit" name="add" {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
-        {% if product.selected_or_first_available_variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}
+      <button class="button add-button" type="submit" name="add" data-add-to-cart data-available-label="{{ 'product.add_to_cart' | t | escape }}" data-sold-out-label="{{ 'product.sold_out' | t | escape }}" {% unless current_variant.available %}disabled{% endunless %}>
+        {% if current_variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}
       </button>
-      {{ form | payment_button }}
+      <div data-dynamic-payment-button{% unless current_variant.available %} hidden{% endunless %}>
+        {{ form | payment_button }}
+      </div>
+      <script type="application/json" data-product-variants>{{ product.variants | json }}</script>
     {% endform %}
     {% if product.description != blank %}
-      <div class="product-description rte">{{ product.description }}</div>
+      <details class="product-accordion" open>
+        <summary>{{ 'product.description' | t }}</summary>
+        <div class="product-description rte">{{ product.description }}</div>
+      </details>
+    {% endif %}
+    {% assign dimensions = product.metafields.custom.dimensions %}
+    {% assign material = product.metafields.custom.material %}
+    {% assign finish = product.metafields.custom.finish %}
+    {% assign assembly = product.metafields.custom.assembly_instructions %}
+    {% assign care = product.metafields.custom.care_instructions %}
+    {% if dimensions != blank %}<details class="product-accordion"><summary>{{ 'product.dimensions' | t }}</summary>{{ dimensions | metafield_tag }}</details>{% endif %}
+    {% if material != blank %}<details class="product-accordion"><summary>{{ 'product.material' | t }}</summary>{{ material | metafield_tag }}</details>{% endif %}
+    {% if finish != blank %}<details class="product-accordion"><summary>{{ 'product.finish' | t }}</summary>{{ finish | metafield_tag }}</details>{% endif %}
+    {% if assembly != blank %}<details class="product-accordion"><summary>{{ 'product.assembly' | t }}</summary>{{ assembly | metafield_tag }}</details>{% endif %}
+    {% if care != blank %}<details class="product-accordion"><summary>{{ 'product.care' | t }}</summary>{{ care | metafield_tag }}</details>{% endif %}
+    {% if shop.shipping_policy != blank or shop.refund_policy != blank %}
+      <p class="product-policy-links">
+        {% if shop.shipping_policy != blank %}<a href="{{ shop.shipping_policy.url }}">{{ 'product.shipping_policy' | t }}</a>{% endif %}
+        {% if shop.refund_policy != blank %}<a href="{{ shop.refund_policy.url }}">{{ 'product.refund_policy' | t }}</a>{% endif %}
+      </p>
     {% endif %}
   </div>
 </section>
-<script>
-  const productVariants = {{ product.variants | json }};
-  const variantSelect = document.querySelector('[data-variant-select]');
-  const optionInputs = document.querySelectorAll('.product-options input');
-  const syncVariant = () => {
-    const selected = Array.from(document.querySelectorAll('.product-options')).map((fieldset) => {
-      const checked = fieldset.querySelector('input:checked');
-      return checked ? checked.value : '';
-    });
-    const variant = productVariants.find((item) => selected.every((value, index) => item[`option${index + 1}`] === value));
-    if (!variant || !variantSelect) return;
-    variantSelect.value = variant.id;
-    const button = document.querySelector('.add-button');
-    if (button) {
-      button.disabled = !variant.available;
-      button.textContent = variant.available ? {{ 'product.add_to_cart' | t | json }} : {{ 'product.sold_out' | t | json }};
-    }
-  };
-  optionInputs.forEach((input) => input.addEventListener('change', syncVariant));
-  const quantityInput = document.querySelector('[name="quantity"]');
-  document.querySelector('[data-quantity-minus]')?.addEventListener('click', () => {
-    quantityInput.value = Math.max(1, Number(quantityInput.value) - 1);
-  });
-  document.querySelector('[data-quantity-plus]')?.addEventListener('click', () => {
-    quantityInput.value = Math.max(1, Number(quantityInput.value) + 1);
-  });
-  document.querySelectorAll('[data-media-url]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const main = document.querySelector('.product-gallery__main');
-      const image = main && main.querySelector('img');
-      if (image) image.src = button.dataset.mediaUrl;
-    });
-  });
-</script>
 {% schema %}
 {"name":"Main product","settings":[]}
 {% endschema %}

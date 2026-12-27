@@ -11,12 +11,10 @@
         {% render 'product-card', product: product %}
       {% endfor %}
     </div>
+  {% elsif request.design_mode %}
+    <p class="section-empty">Choose a collection in this section's settings to preview real products here.</p>
   {% else %}
-    <div class="product-grid">
-      {% for i in (1..section.settings.product_count) %}
-        <article class="product-card"><div class="product-card__media">{{ 'product-' | append: i | placeholder_svg_tag: 'placeholder-svg product-card__image' }}</div></article>
-      {% endfor %}
-    </div>
+    <p class="section-empty">Our collection is being updated. Please check back soon.</p>
   {% endif %}
 </section>
 {% schema %}

@@ -3,24 +3,24 @@
     <button class="header__menu-button icon-button" type="button" aria-expanded="false" aria-controls="MobileMenu" data-menu-toggle>
       <span class="sr-only">{{ 'accessibility.menu' | t }}</span><span aria-hidden="true">☰</span>
     </button>
-    <a class="header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+    <a class="header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
       {% if settings.logo != blank %}
         {{ settings.logo | image_url: width: 320 | image_tag: widths: '140,280,320', sizes: '140px', width: settings.logo_width, loading: 'eager', alt: shop.name }}
       {% else %}<span>TEXT3D</span>{% endif %}
     </a>
     <nav class="header__desktop-nav" aria-label="Primary">
       {% for link in section.settings.menu.links %}
-        <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
       {% endfor %}
     </nav>
     <div class="header__actions">
       {% if section.settings.show_search %}<a class="icon-button" href="{{ routes.search_url }}" aria-label="{{ 'accessibility.search' | t }}">⌕</a>{% endif %}
       {% if shop.customer_accounts_enabled and section.settings.show_account %}<a class="icon-button account-link" href="{{ routes.account_url }}" aria-label="{{ 'accessibility.account' | t }}">○</a>{% endif %}
-      <a class="cart-toggle icon-button" href="{{ routes.cart_url }}" aria-label="{{ 'accessibility.cart' | t }}"><span>Bag</span><span class="cart-count" data-cart-count>{{ cart.item_count }}</span></a>
+      <a class="cart-toggle icon-button" href="{{ routes.cart_url }}" data-cart-open aria-label="{{ 'accessibility.cart' | t }}"><span>{{ 'accessibility.bag' | t }}</span><span class="cart-count" data-cart-count>{{ cart.item_count }}</span></a>
     </div>
   </div>
   <nav id="MobileMenu" class="mobile-menu" aria-label="Mobile" hidden>
-    {% for link in section.settings.menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
+    {% for link in section.settings.menu.links %}<a href="{{ link.url | escape }}">{{ link.title | escape }}</a>{% endfor %}
   </nav>
 </header>
 {% schema %}

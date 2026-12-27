@@ -12,9 +12,9 @@
         <input id="NewsletterEmail-{{ section.id }}" type="email" name="contact[email]" placeholder="{{ section.settings.email_label | escape }}" required autocomplete="email">
         <button type="submit">{{ section.settings.button_label | escape }}</button>
       </div>
-      {% if form.posted_successfully? %}<p role="status">Thank you for subscribing.</p>{% endif %}
+      {% if form.posted_successfully? %}<p role="status">{{ 'newsletter.success' | t }}</p>{% endif %}
       {% if form.errors %}<p role="alert">{{ form.errors | default_errors }}</p>{% endif %}
-      <p class="newsletter__consent">{{ section.settings.consent | escape }}</p>
+      <p class="newsletter__consent">{{ section.settings.consent | escape }}{% if shop.privacy_policy != blank %} <a href="{{ shop.privacy_policy.url | escape }}">{{ 'footer.privacy' | t }}</a>{% endif %}</p>
     {% endform %}
   </div>
 </section>

@@ -5,26 +5,65 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="{{ settings.color_primary }}">
-    <link rel="canonical" href="{{ canonical_url }}">
-    <title>{{ page_title | default: shop.name }}{% if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif %}{% if current_page != 1 %} &ndash; Page {{ current_page }}{% endif %}{% unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless %}</title>
+    <link rel="canonical" href="{{ canonical_url | escape }}">
+    <title>{{ page_title | default: shop.name | escape }}{% if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' | escape }}"{% endif %}{% if current_page != 1 %} &ndash; Page {{ current_page }}{% endif %}{% unless page_title contains shop.name %} &ndash; {{ shop.name | escape }}{% endunless %}</title>
     {% if page_description %}
       <meta name="description" content="{{ page_description | escape }}">
     {% endif %}
     {% render 'meta-tags' %}
     {{ content_for_header }}
+    <style>
+      {{ settings.body_font | font_face: font_display: 'swap' }}
+      {{ settings.heading_font | font_face: font_display: 'swap' }}
+      :root {
+        --primary: {{ settings.color_primary }};
+        --accent: {{ settings.color_accent }};
+        --background: {{ settings.color_background }};
+        --surface: {{ settings.color_surface }};
+        --text: {{ settings.color_text }};
+        --muted: {{ settings.color_muted }};
+        --width: {{ settings.container_width }}px;
+        --font-body-family: {{ settings.body_font.family }}, {{ settings.body_font.fallback_families }};
+        --font-heading-family: {{ settings.heading_font.family }}, {{ settings.heading_font.fallback_families }};
+      }
+    </style>
     {{ 'base.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
     {% render 'structured-data' %}
   </head>
-  <body class="template-{{ template.name | handle }}">
+  <body
+    class="template-{{ template.name | handle }}"
+    data-cart-add-url="{{ routes.cart_add_url }}"
+    data-cart-change-url="{{ routes.cart_change_url }}"
+    data-cart-url="{{ routes.cart_url }}"
+    data-root-url="{{ routes.root_url }}"
+  >
     <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
     {% if settings.show_announcement %}
       {% section 'announcement-bar' %}
     {% endif %}
     {% section 'header' %}
+    {% section 'cart-drawer' %}
     <main id="MainContent" tabindex="-1">
       {{ content_for_layout }}
     </main>
     {% section 'footer' %}
+    <script type="application/json" id="ThemeStrings">
+      {
+        "cartAdded": {{ 'cart.added' | t | json }},
+        "cartUpdated": {{ 'cart.updated' | t | json }},
+        "cartAddError": {{ 'cart.add_error' | t | json }},
+        "cartUpdateError": {{ 'cart.update_error' | t | json }},
+        "responseError": {{ 'cart.response_error' | t | json }},
+        "invalidResponse": {{ 'cart.invalid_response' | t | json }},
+        "cartSectionError": {{ 'cart.cart_section_error' | t | json }},
+        "cartDrawerError": {{ 'cart.cart_drawer_error' | t | json }},
+        "cartEndpointError": {{ 'cart.cart_endpoint_error' | t | json }},
+        "itemNotConfirmed": {{ 'cart.item_not_confirmed' | t | json }},
+        "variantUnavailable": {{ 'product.variant_unavailable' | t | json }},
+        "productOptionsError": {{ 'product.options_error' | t | json }},
+        "recommendationsError": {{ 'product.recommendations_error' | t | json }}
+      }
+    </script>
   </body>
 </html>

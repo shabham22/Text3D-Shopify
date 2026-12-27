@@ -1,4 +1,7 @@
-<section class="hero" style="--hero-height: {{ section.settings.height }}px">
+<section class="hero{% if section.settings.image == blank %} hero--no-image{% endif %}" style="--hero-height: {{ section.settings.height }}px">
+  {% assign hero_primary_link = section.settings.primary_link | default: routes.all_products_collection_url %}
+  {% assign custom_request_page = pages['custom-3d-model-request'] %}
+  {% assign hero_secondary_link = section.settings.secondary_link | default: custom_request_page.url %}
   {% if section.settings.image %}
     {% if section.settings.mobile_image != blank %}
       <picture>
@@ -22,7 +25,7 @@
         alt: section.settings.image.alt
       }}
     {% endif %}
-  {% else %}
+  {% elsif request.design_mode %}
     {{ 'lifestyle-1' | placeholder_svg_tag: 'hero__image placeholder-svg' }}
   {% endif %}
   <div class="hero__overlay" style="opacity: {{ section.settings.overlay | divided_by: 100.0 }}"></div>
@@ -30,8 +33,8 @@
     <h1>{{ section.settings.heading | escape }}</h1>
     {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
     <div class="hero__buttons">
-      {% if section.settings.primary_link != blank %}<a class="button" href="{{ section.settings.primary_link }}">{{ section.settings.primary_label | escape }}</a>{% endif %}
-      {% if section.settings.secondary_link != blank %}<a class="button button--outline" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label | escape }}</a>{% endif %}
+      <a class="button" href="{{ hero_primary_link | escape }}">{{ section.settings.primary_label | escape }}</a>
+      {% if hero_secondary_link != blank %}<a class="button button--outline" href="{{ hero_secondary_link | escape }}">{{ section.settings.secondary_label | escape }}</a>{% endif %}
     </div>
   </div>
 </section>

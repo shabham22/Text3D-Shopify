@@ -5,11 +5,17 @@
       <p>{{ section.settings.description | escape }}</p>
     </div>
     <nav class="footer__links" aria-label="Footer">
-      {% for link in section.settings.menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
+      {% for link in section.settings.menu.links %}<a href="{{ link.url | escape }}">{{ link.title | escape }}</a>{% endfor %}
+    </nav>
+    <nav class="footer__social" aria-label="{{ 'footer.social' | t }}">
+      {% if settings.social_instagram != blank %}<a href="{{ settings.social_instagram | escape }}">{{ 'footer.instagram' | t }}</a>{% endif %}
+      {% if settings.social_pinterest != blank %}<a href="{{ settings.social_pinterest | escape }}">{{ 'footer.pinterest' | t }}</a>{% endif %}
+      {% if settings.social_facebook != blank %}<a href="{{ settings.social_facebook | escape }}">{{ 'footer.facebook' | t }}</a>{% endif %}
+      {% if settings.social_tiktok != blank %}<a href="{{ settings.social_tiktok | escape }}">{{ 'footer.tiktok' | t }}</a>{% endif %}
     </nav>
   </div>
   <div class="footer__bottom page-width">
-    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</p>
     {% if shop.published_locales.size > 1 or localization.available_countries.size > 1 %}
       {% form 'localization' %}
         <label for="FooterCountry">{{ 'localization.country_label' | t }}</label>

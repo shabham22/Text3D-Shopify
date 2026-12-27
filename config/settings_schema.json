@@ -2,16 +2,17 @@
   {
     "name":"theme_info",
     "theme_name":"Text3D",
-    "theme_version":"1.0.0",
+    "theme_version":"1.1.0",
     "theme_author":"Text3D",
-    "theme_documentation_url":"https://shopify.dev/docs/themes",
-    "theme_support_email":"support@text3d.invalid"
+    "theme_documentation_url":"https://shopify.dev/docs/storefronts/themes",
+    "theme_support_email":""
   },
   {
     "name":"Brand",
     "settings":[
       {"type":"image_picker","id":"logo","label":"Logo image"},
       {"type":"range","id":"logo_width","label":"Logo width","min":80,"max":260,"step":10,"unit":"px","default":140},
+      {"type":"range","id":"low_stock_threshold","label":"Low stock badge threshold","min":1,"max":10,"step":1,"default":3},
       {"type":"checkbox","id":"show_announcement","label":"Show announcement bar","default":false},
       {"type":"checkbox","id":"sticky_header","label":"Sticky header","default":true}
     ]

@@ -3,9 +3,9 @@
     <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
     <h2>{{ section.settings.heading | escape }}</h2>
     <p>{{ section.settings.text | escape }}</p>
-    {% if section.settings.button_link != blank %}
-      <a class="button" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
-    {% endif %}
+    {% assign custom_request_page = pages['custom-3d-model-request'] %}
+    {% assign custom_request_link = section.settings.button_link | default: custom_request_page.url %}
+    {% if custom_request_link != blank %}<a class="button" href="{{ custom_request_link | escape }}">{{ section.settings.button_label | escape }}</a>{% endif %}
   </div>
 </section>
 {% schema %}
