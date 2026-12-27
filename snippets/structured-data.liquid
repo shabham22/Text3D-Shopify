@@ -1,0 +1,41 @@
+{% doc %}
+Renders Organization, WebSite, Product, and breadcrumb JSON-LD where appropriate.
+@example
+{% render 'structured-data' %}
+{% enddoc %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "{{ shop.url }}#organization",
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }}
+    },
+    {
+      "@type": "WebSite",
+      "@id": "{{ shop.url }}#website",
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }},
+      "publisher": {"@id": "{{ shop.url }}#organization"}
+    }
+    {% if request.page_type == 'product' %}
+    ,{
+      "@type": "Product",
+      "name": {{ product.title | json }},
+      "description": {{ product.description | strip_html | truncate: 500 | json }},
+      "url": "{{ shop.url }}{{ product.url }}",
+      {% if product.featured_image %}"image": {{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }},{% endif %}
+      "offers": {
+        "@type": "Offer",
+        "url": "{{ shop.url }}{{ product.url }}",
+        "priceCurrency": {{ cart.currency.iso_code | json }},
+        "price": {{ product.selected_or_first_available_variant.price | divided_by: 100.0 | json }},
+        "availability": "https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}"
+      }
+    }
+    {% endif %}
+  ]
+}
+</script>

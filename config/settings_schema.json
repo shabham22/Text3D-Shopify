@@ -1,0 +1,47 @@
+[
+  {
+    "name":"theme_info",
+    "theme_name":"Text3D",
+    "theme_version":"1.0.0",
+    "theme_author":"Text3D",
+    "theme_documentation_url":"https://shopify.dev/docs/themes",
+    "theme_support_email":"support@text3d.invalid"
+  },
+  {
+    "name":"Brand",
+    "settings":[
+      {"type":"image_picker","id":"logo","label":"Logo image"},
+      {"type":"range","id":"logo_width","label":"Logo width","min":80,"max":260,"step":10,"unit":"px","default":140},
+      {"type":"checkbox","id":"show_announcement","label":"Show announcement bar","default":false},
+      {"type":"checkbox","id":"sticky_header","label":"Sticky header","default":true}
+    ]
+  },
+  {
+    "name":"Colours",
+    "settings":[
+      {"type":"color","id":"color_primary","label":"Primary","default":"#171717"},
+      {"type":"color","id":"color_accent","label":"Accent","default":"#8d7d65"},
+      {"type":"color","id":"color_background","label":"Background","default":"#fbfaf7"},
+      {"type":"color","id":"color_surface","label":"Surface","default":"#ffffff"},
+      {"type":"color","id":"color_text","label":"Text","default":"#171717"},
+      {"type":"color","id":"color_muted","label":"Muted text","default":"#68645d"}
+    ]
+  },
+  {
+    "name":"Typography",
+    "settings":[
+      {"type":"font_picker","id":"heading_font","label":"Heading font","default":"jost_n4"},
+      {"type":"font_picker","id":"body_font","label":"Body font","default":"jost_n4"},
+      {"type":"range","id":"container_width","label":"Page width","min":1100,"max":1600,"step":50,"unit":"px","default":1400}
+    ]
+  },
+  {
+    "name":"Social",
+    "settings":[
+      {"type":"url","id":"social_instagram","label":"Instagram"},
+      {"type":"url","id":"social_pinterest","label":"Pinterest"},
+      {"type":"url","id":"social_facebook","label":"Facebook"},
+      {"type":"url","id":"social_tiktok","label":"TikTok"}
+    ]
+  }
+]

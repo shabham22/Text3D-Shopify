@@ -1,0 +1,109 @@
+<section class="product-page page-width" data-product-section>
+  <div class="product-gallery">
+    {% if product.media.size > 0 %}
+      {% assign featured = product.selected_or_first_available_variant.featured_media | default: product.featured_media %}
+      <div class="product-gallery__main">
+        {% if featured %}
+          {{ featured | image_url: width: 1200 | image_tag: widths: '600,900,1200', sizes: '(min-width: 990px) 55vw, 100vw', class: 'product-gallery__image', loading: 'eager', fetchpriority: 'high', alt: featured.alt | default: product.title }}
+        {% endif %}
+      </div>
+      <div class="product-gallery__thumbs" aria-label="Product media">
+        {% for media in product.media limit: 8 %}
+          {% if media.media_type == 'image' %}
+            <button type="button" data-media-url="{{ media | image_url: width: 1200 }}" aria-label="View {{ product.title | escape }} image {{ forloop.index }}">
+              {{ media | image_url: width: 180 | image_tag: widths: '90,180', sizes: '72px', loading: 'lazy', alt: media.alt | default: product.title }}
+            </button>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg product-gallery__image' }}
+    {% endif %}
+  </div>
+  <div class="product-info">
+    {% if product.vendor != blank %}<p class="eyebrow">{{ product.vendor | escape }}</p>{% endif %}
+    <h1>{{ product.title | escape }}</h1>
+    <div class="product-info__price" data-product-price>
+      <strong>{{ product.selected_or_first_available_variant.price | money }}</strong>
+      {% if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}
+        <span class="price--compare">{{ product.selected_or_first_available_variant.compare_at_price | money }}</span>
+        {% assign saving = product.selected_or_first_available_variant.compare_at_price | minus: product.selected_or_first_available_variant.price %}
+        <span class="product-info__saving">Save {{ saving | money }}</span>
+      {% endif %}
+    </div>
+    {% form 'product', product, id: 'ProductForm', data-product-form: '' %}
+      {% unless product.has_only_default_variant %}
+        {% for option in product.options_with_values %}
+          <fieldset class="product-options">
+            <legend>{{ option.name | escape }}</legend>
+            <div class="product-options__values">
+              {% for value in option.values %}
+                <label>
+                  <input type="radio" name="options[{{ option.name | escape }}]" value="{{ value | escape }}" {% if forloop.first %}checked{% endif %}>
+                  <span>{{ value | escape }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endfor %}
+      {% endunless %}
+      <select class="sr-only" name="id" aria-label="Variant" data-variant-select>
+        {% for variant in product.variants %}
+          <option value="{{ variant.id }}" {% if variant == product.selected_or_first_available_variant %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>{{ variant.title | escape }}</option>
+        {% endfor %}
+      </select>
+      <div class="quantity-row">
+        <label for="Quantity-{{ section.id }}">{{ 'product.quantity' | t }}</label>
+        <div class="quantity-control">
+          <button type="button" data-quantity-minus aria-label="{{ 'accessibility.decrease_quantity' | t }}">−</button>
+          <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" required>
+          <button type="button" data-quantity-plus aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
+        </div>
+      </div>
+      <button class="button add-button" type="submit" name="add" {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
+        {% if product.selected_or_first_available_variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}
+      </button>
+      {{ form | payment_button }}
+    {% endform %}
+    {% if product.description != blank %}
+      <div class="product-description rte">{{ product.description }}</div>
+    {% endif %}
+  </div>
+</section>
+<script>
+  const productVariants = {{ product.variants | json }};
+  const variantSelect = document.querySelector('[data-variant-select]');
+  const optionInputs = document.querySelectorAll('.product-options input');
+  const syncVariant = () => {
+    const selected = Array.from(document.querySelectorAll('.product-options')).map((fieldset) => {
+      const checked = fieldset.querySelector('input:checked');
+      return checked ? checked.value : '';
+    });
+    const variant = productVariants.find((item) => selected.every((value, index) => item[`option${index + 1}`] === value));
+    if (!variant || !variantSelect) return;
+    variantSelect.value = variant.id;
+    const button = document.querySelector('.add-button');
+    if (button) {
+      button.disabled = !variant.available;
+      button.textContent = variant.available ? {{ 'product.add_to_cart' | t | json }} : {{ 'product.sold_out' | t | json }};
+    }
+  };
+  optionInputs.forEach((input) => input.addEventListener('change', syncVariant));
+  const quantityInput = document.querySelector('[name="quantity"]');
+  document.querySelector('[data-quantity-minus]')?.addEventListener('click', () => {
+    quantityInput.value = Math.max(1, Number(quantityInput.value) - 1);
+  });
+  document.querySelector('[data-quantity-plus]')?.addEventListener('click', () => {
+    quantityInput.value = Math.max(1, Number(quantityInput.value) + 1);
+  });
+  document.querySelectorAll('[data-media-url]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const main = document.querySelector('.product-gallery__main');
+      const image = main && main.querySelector('img');
+      if (image) image.src = button.dataset.mediaUrl;
+    });
+  });
+</script>
+{% schema %}
+{"name":"Main product","settings":[]}
+{% endschema %}

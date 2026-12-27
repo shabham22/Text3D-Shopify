@@ -1,0 +1,37 @@
+<section class="cart-page page-width">
+  <h1>{{ 'cart.title' | t }}</h1>
+  {% if cart.item_count > 0 %}
+    <form action="{{ routes.cart_url }}" method="post">
+      <div class="cart-lines">
+        {% for item in cart.items %}
+          <article class="cart-line">
+            {% if item.image %}
+              {{ item.image | image_url: width: 220 | image_tag: widths: '110,220', sizes: '110px', loading: 'lazy', alt: item.title }}
+            {% endif %}
+            <div class="cart-line__info">
+              <a href="{{ item.url }}"><strong>{{ item.product.title | escape }}</strong></a>
+              {% if item.variant.title != 'Default Title' %}<p>{{ item.variant.title | escape }}</p>{% endif %}
+              <p>{{ item.final_line_price | money }}</p>
+              <div class="quantity-control">
+                <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="{{ item.title | escape }} quantity">
+                <button type="submit" name="update">{{ 'cart.update' | t }}</button>
+                <a href="{{ item.url_to_remove }}" aria-label="{{ 'accessibility.remove_item' | t: title: item.title }}">{{ 'cart.remove' | t }}</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      {% if cart.total_discounts > 0 %}<p>Discount: {{ cart.total_discounts | money }}</p>{% endif %}
+      <div class="cart-summary">
+        <p><strong>{{ 'cart.subtotal' | t }}:</strong> {{ cart.total_price | money }}</p>
+        <p>Shipping, taxes, and discounts are calculated at checkout.</p>
+        <button class="button" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+      </div>
+    </form>
+  {% else %}
+    <div class="cart-empty"><p>{{ 'cart.empty' | t }}</p><a class="button" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue' | t }}</a></div>
+  {% endif %}
+</section>
+{% schema %}
+{"name":"Main cart","settings":[]}
+{% endschema %}

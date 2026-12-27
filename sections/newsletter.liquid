@@ -1,0 +1,23 @@
+<section class="newsletter section">
+  <div class="newsletter__inner page-width">
+    <div>
+      <p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      <h2>{{ section.settings.heading | escape }}</h2>
+      <p>{{ section.settings.text | escape }}</p>
+    </div>
+    {% form 'customer', class: 'newsletter__form' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <label for="NewsletterEmail-{{ section.id }}" class="sr-only">{{ section.settings.email_label | escape }}</label>
+      <div class="newsletter__field">
+        <input id="NewsletterEmail-{{ section.id }}" type="email" name="contact[email]" placeholder="{{ section.settings.email_label | escape }}" required autocomplete="email">
+        <button type="submit">{{ section.settings.button_label | escape }}</button>
+      </div>
+      {% if form.posted_successfully? %}<p role="status">Thank you for subscribing.</p>{% endif %}
+      {% if form.errors %}<p role="alert">{{ form.errors | default_errors }}</p>{% endif %}
+      <p class="newsletter__consent">{{ section.settings.consent | escape }}</p>
+    {% endform %}
+  </div>
+</section>
+{% schema %}
+{"name":"Newsletter","settings":[{"type":"text","id":"eyebrow","label":"Eyebrow","default":"STAY IN THE LOOP"},{"type":"text","id":"heading","label":"Heading","default":"News from Text3D"},{"type":"textarea","id":"text","label":"Text","default":"Receive occasional store updates and collection news."},{"type":"text","id":"email_label","label":"Email label","default":"Email address"},{"type":"text","id":"button_label","label":"Button","default":"Subscribe"},{"type":"text","id":"consent","label":"Consent text","default":"By subscribing, you agree to receive store updates. Unsubscribe anytime."}],"presets":[{"name":"Newsletter"}]}
+{% endschema %}

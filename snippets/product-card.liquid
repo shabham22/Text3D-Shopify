@@ -1,0 +1,52 @@
+{% doc %}
+Renders a Shopify product card.
+@param {product} product - Product to render
+@example
+{% render 'product-card', product: product %}
+{% enddoc %}
+<article class="product-card">
+  <a class="product-card__link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    <div class="product-card__media">
+      {% if product.featured_image %}
+        {{ product.featured_image | image_url: width: 800 | image_tag:
+          loading: 'lazy',
+          widths: '300,400,600,800',
+          sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw',
+          class: 'product-card__image',
+          alt: product.featured_image.alt | default: product.title
+        }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg product-card__image' }}
+      {% endif %}
+      {% if product.compare_at_price > product.price %}
+        {% assign savings = product.compare_at_price | minus: product.price %}
+        {% assign percent = savings | times: 100 | divided_by: product.compare_at_price %}
+        <span class="badge badge--sale">SAVE {{ percent }}%</span>
+      {% elsif product.tags contains 'Bestseller' %}
+        <span class="badge badge--bestseller">BESTSELLER</span>
+      {% elsif product.tags contains 'New Arrival' %}
+        <span class="badge badge--new">NEW ARRIVAL</span>
+      {% elsif product.tags contains 'Low Stock' and product.available %}
+        <span class="badge badge--stock">LOW STOCK</span>
+      {% elsif product.tags contains 'Popular Pick' %}
+        <span class="badge badge--popular">POPULAR PICK</span>
+      {% endif %}
+      {% unless product.available %}
+        <span class="badge badge--sold">SOLD OUT</span>
+      {% endunless %}
+    </div>
+  </a>
+  <div class="product-card__details">
+    <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    <div class="product-card__price">
+      <span class="price">{{ product.price | money }}</span>
+      {% if product.compare_at_price > product.price %}
+        <span class="price--compare">{{ product.compare_at_price | money }}</span>
+      {% endif %}
+    </div>
+    {% if product.compare_at_price > product.price %}
+      {% assign savings = product.compare_at_price | minus: product.price %}
+      <p class="product-card__saving">Save {{ savings | money }}</p>
+    {% endif %}
+  </div>
+</article>
